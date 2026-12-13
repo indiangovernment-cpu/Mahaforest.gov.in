@@ -135,8 +135,8 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)
  langSelect.id='portalLanguage';langSelect.setAttribute('aria-label','Select language');
  langSelect.innerHTML='<option value="hi">हिन्दी</option><option value="en">English</option><option value="mr">मराठी</option>';
  langSelect.style.cssText='border:1px solid #ffffff88;border-radius:6px;padding:5px 8px;background:#fff;color:#173b29;font:inherit;font-weight:700;cursor:pointer';
- const topbar=home.querySelector('.vh-topin');
- if(topbar){const holder=document.createElement('span');holder.appendChild(langSelect);topbar.appendChild(holder)}
+ const holder=document.createElement('span');holder.appendChild(langSelect);document.body.appendChild(holder);
+ holder.style.cssText='position:fixed;top:10px;right:12px;z-index:30;padding:3px;background:#ffffffee;border-radius:8px;box-shadow:0 2px 12px #0002';
  function translate(lang,root=document.body){
   const dict=languageLabels[lang]||{};
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
