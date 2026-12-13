@@ -33,6 +33,31 @@
 .vh-footstats{display:grid;gap:3px;text-align:right}.vh-footstats b{font-size:11px;margin-bottom:7px}
 .vh-access{border:1px solid #dbe2ff;background:#fff;color:#26368d;text-align:center;padding:5px 2px;font-weight:800;font-size:15px}.vh-access small{font-size:8px}
 @media(max-width:600px){.vh-gallery-columns{gap:12px}.vh-galleryphoto{height:120px;border-width:4px}.vh-gallery-columns h2{font-size:14px}.vh-social{padding:20px 6px 28px}.vh-social a{font-size:11px;gap:5px}.vh-social-icon{width:24px;height:24px}.vh-govbanner{min-height:145px;padding:38px 8px}.vh-govlogos{gap:18px}.vh-govlogo{width:145px;min-height:58px;padding:7px}.vh-govlogo strong{font-size:13px}.vh-bottominner{grid-template-columns:1fr 82px;gap:10px;padding:0 12px}.vh-access{display:none}.vh-bottomfooter{font-size:9px}}
+
+/* Navigation and interaction polish */
+.vh-menu{position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #0002}
+.vh-menuin{align-items:center}
+.vh-menu-toggle{display:none;margin-left:auto;border:1px solid #ffffff77;background:#fff;color:#1b2aa8;border-radius:6px;padding:8px 12px;font-weight:800;cursor:pointer}
+.vh-menu-links{display:flex;align-items:center;gap:17px;flex-wrap:wrap}
+.vh-menu-links a{padding:5px 0;border-bottom:2px solid transparent}
+.vh-menu-links a[aria-current="page"]{border-color:#f3c54b;color:#ffe38a}
+.vh-glass,.vh-appgrid a,.vh-quicklinks a,.vh-galleryphoto,.vh-eventcard,.vh-person{transition:transform .18s ease,filter .18s ease,background .18s ease}
+.vh-glass:focus-visible,.vh-menu a:focus-visible,.vh-appgrid a:focus-visible,.vh-quicklinks a:focus-visible,.vh-back:focus-visible{outline:3px solid #ffd34e;outline-offset:3px}
+.vh-module{scroll-margin-top:70px}
+.vh-module .wrap{max-width:1040px}
+.vh-module .notice{max-width:760px}
+.vh-module .btn{margin-top:12px}
+.vh-disclaimer{font-weight:600}
+@media(max-width:760px){
+ .vh-menu-toggle{display:block}
+ .vh-menu-links{display:none;position:absolute;left:0;right:0;top:100%;background:#1726a5;padding:12px 20px 18px;box-shadow:0 8px 15px #0003;flex-direction:column;align-items:stretch;gap:4px}
+ .vh-menu-links.open{display:flex}
+ .vh-menu-links a{padding:10px 4px;border-bottom:1px solid #ffffff35}
+ .vh-menuin{position:relative}
+ .vh-forest{min-height:0}
+ .vh-glass{min-height:120px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style></head><body>
 <div class="top"><span>स्वतंत्र वन एवं विकास सूचना पोर्टल</span><span>जनहित • पारदर्शिता • प्रकृति संरक्षण</span></div>
 <header class="nav"><div class="navin"><a class="brand" href="#"><span class="logo">🌿</span><span><b>Forest</b><small>Forest | Van Vibhag Information Portal</small></span></a><nav class="links"><a href="#about">परिचय</a><a href="#notices">सूचनाएँ</a><a href="#tenders">निविदाएँ</a><a href="#recruitment">भर्ती</a><a href="#projects">परियोजनाएँ</a><a href="#contact">संपर्क</a><a href="#admin">Admin</a></nav></div></header>
@@ -75,7 +100,7 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)
  home.innerHTML=`
  <div class="vh-top"><div class="wrap vh-topin"><span>स्वतंत्र वन विभाग माहिती पोर्टल</span><span><a href="#contact">संपर्क</a>　|　<a href="#about">पोर्टल परिचय</a>　|　हिन्दी　|　मराठी　|　English</span></div></div>
  <div class="vh-brand"><div class="wrap vh-brandin"><div class="vh-mark">🌳</div><div class="vh-brandtxt"><b>Forest वन विभाग माहिती पोर्टल</b><small>Forest • Wildlife • Citizen Information Portal</small></div><div class="vh-brandnote">स्वतंत्र सार्वजनिक माहिती मंच</div></div></div>
- <div class="vh-menu"><div class="wrap vh-menuin"><a href="#home">मुख्य पृष्ठ</a><a href="#about">परिचय</a><a href="#services">सेवा / योजना</a><a href="#notices">सूचना</a><a href="#projects">उपक्रम</a><a href="#contact">संपर्क</a><a href="#admin">Admin</a></div></div>
+ <div class="vh-menu"><div class="wrap vh-menuin"><button class="vh-menu-toggle" type="button" aria-expanded="false" aria-controls="vhMenuLinks">☰ मेन्यू</button><nav class="vh-menu-links" id="vhMenuLinks" aria-label="मुख्य नेविगेशन"><a href="#home">मुख्य पृष्ठ</a><a href="#about">परिचय</a><a href="#services">सेवा / योजना</a><a href="#notices">सूचना</a><a href="#tenders">निविदा</a><a href="#recruitment">भर्ती</a><a href="#projects">उपक्रम</a><a href="#contact">संपर्क</a><a href="#admin">Admin</a></nav></div></div>
  <div class="vh-disclaimer"><div class="wrap">यह एक स्वतंत्र वन विभाग सूचना पोर्टल है।</div></div>
  <div class="vh-forest"><div class="wrap vh-forestgrid"><div class="vh-glassgrid">
   <a href="#app-forest-info" class="vh-glass"><small>वन विभाग माहिती</small><b>वन विभाग परिचय</b><span>विभाग, कार्य और संरक्षण</span></a>
@@ -112,6 +137,13 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)
  home.querySelectorAll('.vh-extra-pages > section').forEach(s=>main.appendChild(s));
  document.body.classList.add('home-mode');
  const detailPage=document.createElement('section');detailPage.id='content-detail';detailPage.className='vh-module';detailPage.innerHTML='<div class="wrap"><a href="#home" class="vh-back">← मुख्य पृष्ठ</a><div class="eyebrow detail-section"></div><h2 class="detail-title"></h2><p class="detail-body" style="white-space:pre-wrap"></p><a class="btn" href="#home">मुख्य पृष्ठ पर वापस जाएँ</a></div>';main.appendChild(detailPage);
+
+ const vhMenu=home.querySelector('.vh-menu-links');
+ const vhMenuToggle=home.querySelector('.vh-menu-toggle');
+ if(vhMenuToggle&&vhMenu){
+  vhMenuToggle.addEventListener('click',()=>{const opened=vhMenu.classList.toggle('open');vhMenuToggle.setAttribute('aria-expanded',String(opened));vhMenuToggle.textContent=opened?'✕ बंद करें':'☰ मेन्यू';});
+ }
+
  const pages=[home,...Array.from(main.querySelectorAll(':scope > section[id]')).filter(p=>p!==home)];
  const links=document.querySelector('.links');
  if(links)links.innerHTML='<a href="#home">मुख्य पृष्ठ</a><a href="#about">परिचय</a><a href="#notices">सूचनाएँ</a><a href="#tenders">निविदाएँ</a><a href="#recruitment">भर्ती</a><a href="#projects">परियोजनाएँ</a><a href="#services">सेवाएँ</a><a href="#contact">संपर्क</a><a href="#admin">Admin</a>';
@@ -123,6 +155,8 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)
   pages.forEach(p=>{p.style.display=p===target?'block':'none';});
   if(scroll)window.scrollTo({top:0,behavior:'smooth'});
   if(links)links.classList.remove('mobile-open');
+  if(vhMenu){vhMenu.classList.remove('open');vhMenu.querySelectorAll('a').forEach(a=>{const active=a.getAttribute('href')==='#'+target.id;a.toggleAttribute('aria-current',active);if(active)a.setAttribute('aria-current','page');});}
+  if(vhMenuToggle){vhMenuToggle.setAttribute('aria-expanded','false');vhMenuToggle.textContent='☰ मेन्यू';}
   if(links)links.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+target.id));
   if(addHistory)history.pushState({page:target.id},'', '#'+target.id);
  }
