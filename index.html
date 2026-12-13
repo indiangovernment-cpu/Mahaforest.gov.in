@@ -27,7 +27,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 document.getElementById('year').textContent=new Date().getFullYear();
 const sectionMap={notices:'noticeCards',tenders:'tenderCards',recruitment:'recruitCards',projects:'projectCards',services:'noticeCards',downloads:'noticeCards'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function card(x){return '<article class="card"><div class="tag">'+esc(x.section)+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="date">'+new Date(x.created_at).toLocaleDateString('hi-IN')+'</div></article>'}
+function card(x){return '<article class="card content-open" role="link" tabindex="0" data-content-title="'+esc(x.title)+'" data-content-body="'+esc(x.body)+'" data-content-section="'+esc(x.section)+'"><div class="tag">'+esc(x.section)+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="date">'+new Date(x.created_at).toLocaleDateString('hi-IN')+' · विवरण खोलें →</div></article>'}
 async function loadContent(){const {data,error}=await db.from('portal_content').select('*').eq('published',true).order('created_at',{ascending:false});if(error){['noticeCards','tenderCards','recruitCards','projectCards'].forEach(id=>document.getElementById(id).innerHTML='<div class="card">सूचना उपलब्ध नहीं है।</div>');return}const groups={noticeCards:['notices'],tenderCards:['tenders'],recruitCards:['recruitment'],projectCards:['projects']};for(const [id,sections] of Object.entries(groups)){const items=(data||[]).filter(x=>sections.includes(x.section));document.getElementById(id).innerHTML=items.length?items.map(card).join(''):'<div class="card"><h3>अभी कोई सूचना प्रकाशित नहीं है</h3><p>नई जानकारी प्रकाशित होने पर यहाँ दिखाई देगी।</p></div>'}}
 loadContent();
 async function loadPublicFiles(){const {data,error}=await db.from('portal_files').select('*').eq('published',true).order('created_at',{ascending:false});const el=document.getElementById('publicFiles');if(!el)return;if(error){el.innerHTML='<div class="card">दस्तावेज़ अभी उपलब्ध नहीं हैं।</div>';return}el.innerHTML=(data||[]).map(x=>{const u=db.storage.from('forest-public-files').getPublicUrl(x.storage_path).data.publicUrl;return '<article class="card"><div class="tag">'+esc(x.section)+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.original_name)+' · '+(x.size_bytes/1048576).toFixed(2)+' MB</p><a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener">फ़ाइल खोलें / डाउनलोड</a></article>'}).join('')||'<div class="card">अभी कोई दस्तावेज़ प्रकाशित नहीं है।</div>'}
@@ -84,6 +84,7 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)
  main.insertBefore(home,main.firstChild);
  home.querySelectorAll('.vh-extra-pages > section').forEach(s=>main.appendChild(s));
  document.body.classList.add('home-mode');
+ const detailPage=document.createElement('section');detailPage.id='content-detail';detailPage.className='vh-module';detailPage.innerHTML='<div class="wrap"><a href="#home" class="vh-back">← मुख्य पृष्ठ</a><div class="eyebrow detail-section"></div><h2 class="detail-title"></h2><p class="detail-body" style="white-space:pre-wrap"></p><a class="btn" href="#home">मुख्य पृष्ठ पर वापस जाएँ</a></div>';main.appendChild(detailPage);
  const pages=[home,...Array.from(main.querySelectorAll(':scope > section[id]')).filter(p=>p!==home)];
  const links=document.querySelector('.links');
  if(links)links.innerHTML='<a href="#home">मुख्य पृष्ठ</a><a href="#about">परिचय</a><a href="#notices">सूचनाएँ</a><a href="#tenders">निविदाएँ</a><a href="#recruitment">भर्ती</a><a href="#projects">परियोजनाएँ</a><a href="#services">सेवाएँ</a><a href="#contact">संपर्क</a><a href="#admin">Admin</a>';
@@ -105,18 +106,20 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)
  document.querySelectorAll('#services .card').forEach((el,i)=>{el.dataset.route=['services','app-services','contact'][i]||'services';el.setAttribute('role','link');el.tabIndex=0;el.style.cursor='pointer';});
  home.querySelectorAll('.vh-newsitem').forEach(el=>{el.dataset.route='notices';el.setAttribute('role','link');el.tabIndex=0;el.style.cursor='pointer';});
  document.addEventListener('click',e=>{
+  const content=e.target.closest('.content-open');
+  if(content){detailPage.querySelector('.detail-section').textContent=content.dataset.contentSection||'विवरण';detailPage.querySelector('.detail-title').textContent=content.dataset.contentTitle||'विवरण';detailPage.querySelector('.detail-body').textContent=content.dataset.contentBody||'';openPage('content-detail');return;}
   const routed=e.target.closest('[data-route]');
   if(routed&&!e.target.closest('a,button,input,select,textarea')){openPage(routed.dataset.route);return;}
   const a=e.target.closest('a[href^="#"]');if(!a)return;
   const id=a.getAttribute('href').slice(1);
   if(pages.some(p=>p.id===id)){e.preventDefault();openPage(id);}
  });
- document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-route]')){e.preventDefault();openPage(e.target.dataset.route);}});
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.matches('.content-open')){e.preventDefault();e.target.click();return;}if(e.target.matches('[data-route]')){e.preventDefault();openPage(e.target.dataset.route);}});
  window.addEventListener('popstate',()=>openPage(location.hash.slice(1)||'home',true,false));
  const brand=document.querySelector('.brand');if(brand)brand.href='#home';
  openPage(location.hash.slice(1)||'home',false);
  const homeNews=document.getElementById('homeNews');
- if(homeNews){db.from('portal_content').select('*').eq('published',true).eq('section','notices').order('created_at',{ascending:false}).limit(3).then(({data})=>{homeNews.innerHTML=data?.length?data.map(x=>'<article class="card"><div class="tag">सूचना</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></article>').join(''):'<div class="card"><h3>अभी कोई नई सूचना नहीं</h3><p>नई जानकारी प्रकाशित होने पर यहाँ दिखाई देगी।</p></div>'})}
+ if(homeNews){db.from('portal_content').select('*').eq('published',true).eq('section','notices').order('created_at',{ascending:false}).limit(3).then(({data})=>{homeNews.innerHTML=data?.length?data.map(x=>'<article class="card content-open" role="link" tabindex="0" data-content-title="'+esc(x.title)+'" data-content-body="'+esc(x.body)+'" data-content-section="सूचना"><div class="tag">सूचना</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="date">विवरण खोलें →</div></article>').join(''):'<div class="card"><h3>अभी कोई नई सूचना नहीं</h3><p>नई जानकारी प्रकाशित होने पर यहाँ दिखाई देगी।</p></div>'})}
  // Three-language selector: Hindi, English and Marathi.
  const languageLabels={
   hi:{},en:{
