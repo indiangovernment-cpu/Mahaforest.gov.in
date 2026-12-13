@@ -89,8 +89,30 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)
  if(links)links.innerHTML='<a href="#home">मुख्य पृष्ठ</a><a href="#about">परिचय</a><a href="#notices">सूचनाएँ</a><a href="#tenders">निविदाएँ</a><a href="#recruitment">भर्ती</a><a href="#projects">परियोजनाएँ</a><a href="#services">सेवाएँ</a><a href="#contact">संपर्क</a><a href="#admin">Admin</a>';
  const nav=document.querySelector('.navin');
  if(nav&&!nav.querySelector('.menu-toggle')){const b=document.createElement('button');b.className='menu-toggle';b.type='button';b.textContent='☰ मेन्यू';b.onclick=()=>links.classList.toggle('mobile-open');nav.appendChild(b)}
- function openPage(id,scroll=true){const target=pages.find(p=>p.id===id)||home;document.body.classList.toggle('home-mode',target===home);pages.forEach(p=>p.style.display=p===target?'block':'none');if(scroll)window.scrollTo({top:0,behavior:'smooth'});if(links)links.classList.remove('mobile-open');if(links)links.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+target.id));history.replaceState(null,'','#'+target.id)}
- document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(pages.some(p=>p.id===id)){e.preventDefault();openPage(id)}});
+ function openPage(id,scroll=true,addHistory=true){
+  const target=pages.find(p=>p.id===id)||home;
+  document.body.classList.toggle('home-mode',target===home);
+  pages.forEach(p=>{p.style.display=p===target?'block':'none';});
+  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
+  if(links)links.classList.remove('mobile-open');
+  if(links)links.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+target.id));
+  if(addHistory)history.pushState({page:target.id},'', '#'+target.id);
+ }
+ const quickRoutes={'वन संरक्षण':'app-forest-info','वन्यजीव संरक्षण':'app-wildlife','जनभागीदारी':'app-plantation','संपर्क व मार्गदर्शन':'contact','सूचना':'notices','निविदा':'tenders','करियर':'recruitment','सेवा':'services','दस्तावेज़ एवं डाउनलोड':'services','मार्गदर्शन':'app-services','नागरिक सहायता':'contact'};
+ home.querySelectorAll('.vh-person').forEach(el=>{const label=el.querySelector('b')?.textContent?.trim();const route=quickRoutes[label];if(route){el.dataset.route=route;el.setAttribute('role','link');el.tabIndex=0;el.style.cursor='pointer';}});
+ const introImage=home.querySelector('.vh-introimg');if(introImage){introImage.dataset.route='app-forest-info';introImage.setAttribute('role','link');introImage.tabIndex=0;introImage.style.cursor='pointer';}
+ document.querySelectorAll('.stat').forEach((el,i)=>{el.dataset.route=['notices','tenders','recruitment','services'][i]||'services';el.setAttribute('role','link');el.tabIndex=0;el.style.cursor='pointer';});
+ document.querySelectorAll('#services .card').forEach((el,i)=>{el.dataset.route=['services','app-services','contact'][i]||'services';el.setAttribute('role','link');el.tabIndex=0;el.style.cursor='pointer';});
+ home.querySelectorAll('.vh-newsitem').forEach(el=>{el.dataset.route='notices';el.setAttribute('role','link');el.tabIndex=0;el.style.cursor='pointer';});
+ document.addEventListener('click',e=>{
+  const routed=e.target.closest('[data-route]');
+  if(routed&&!e.target.closest('a,button,input,select,textarea')){openPage(routed.dataset.route);return;}
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const id=a.getAttribute('href').slice(1);
+  if(pages.some(p=>p.id===id)){e.preventDefault();openPage(id);}
+ });
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-route]')){e.preventDefault();openPage(e.target.dataset.route);}});
+ window.addEventListener('popstate',()=>openPage(location.hash.slice(1)||'home',true,false));
  const brand=document.querySelector('.brand');if(brand)brand.href='#home';
  openPage(location.hash.slice(1)||'home',false);
  const homeNews=document.getElementById('homeNews');
