@@ -33,40 +33,76 @@ async function loadAdmin(){const {data}=await db.from('portal_content').select('
 document.getElementById('contentForm').addEventListener('submit',async e=>{e.preventDefault();const payload={section:document.getElementById('section').value,title:document.getElementById('contentTitle').value,body:document.getElementById('contentBody').value,published:document.getElementById('published').checked};const {error}=await db.from('portal_content').insert(payload);if(error)alert(error.message);else{e.currentTarget.reset();loadAdmin();loadContent()}});
 db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(checkAdmin,0)});checkAdmin();
 
-/* Single-page navigation: Home opens first; other modules open on click. */
+/* Home-first portal navigation and homepage layout */
 (function(){
  const main=document.querySelector('main');
  const hero=main.querySelector('.hero');
  const stats=main.querySelector('.wrap .stats');
- const home=document.createElement('section'); home.id='home'; home.className='page-section';
- home.style.padding='0 0 55px';
- home.appendChild(hero);
- if(stats) home.appendChild(stats.parentElement);
- const shortcuts=document.createElement('div'); shortcuts.className='wrap';
- shortcuts.innerHTML='<div class="head" style="margin-top:42px"><div><div class="eyebrow">Explore portal</div><h2>सभी सुविधाएँ एक जगह</h2></div><p>जिस सेवा की जानकारी चाहिए, उस पर क्लिक करें।</p></div><div class="grid">'+
- [['about','परिचय','VanSetu के बारे में'],['notices','सूचनाएँ','नवीनतम घोषणाएँ'],['tenders','निविदाएँ','टेंडर और अवसर'],['recruitment','भर्ती','करियर अपडेट'],['projects','परियोजनाएँ','विकास पहल'],['services','नागरिक सेवाएँ','दस्तावेज़ और मार्गदर्शन'],['contact','संपर्क','प्रश्न या सुझाव'],['admin','Admin Login','पोर्टल प्रबंधन']].map(x=>'<a class="card" href="#'+x[0]+'" style="text-decoration:none;min-height:110px"><div class="tag">OPEN SECTION →</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></a>').join('')+'</div>';
- home.appendChild(shortcuts); main.insertBefore(home,main.firstChild);
- const pages=[home,...Array.from(main.querySelectorAll(':scope > section[id]'))].filter((v,i,a)=>a.indexOf(v)===i);
+ const home=document.createElement('section'); home.id='home'; home.className='page-section'; home.style.padding='0 0 48px';
+ home.innerHTML=`
+ <div style="background:#e8efe6;border-bottom:1px solid #d6e0d4;padding:10px 0">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#23432e">
+   <span>वन • पर्यावरण • नागरिक सेवा</span><span><a href="#contact">सहायता</a>　|　<a href="#about">पोर्टल परिचय</a>　|　भाषा: हिन्दी / मराठी / English</span>
+  </div>
+ </div>
+ <div style="background:#123d2a;color:white;padding:22px 0">
+  <div class="wrap" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+   <div style="font-size:42px">🌳</div><div style="flex:1;min-width:210px"><div style="font-size:25px;font-weight:800">VanSetu वन एवं पर्यावरण पोर्टल</div><div style="font-size:12px;color:#d8e8dc">स्वतंत्र सूचना एवं नागरिक सेवा मंच</div></div>
+   <div style="font-size:12px;color:#d8e8dc;text-align:right">प्रकृति संरक्षण • जनभागीदारी • पारदर्शिता</div>
+  </div>
+ </div>
+ <div style="background:#1d6845;color:#fff;padding:11px 0"><div class="wrap" style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:700"><a style="color:white;text-decoration:none" href="#home">मुख्य पृष्ठ</a><a style="color:white;text-decoration:none" href="#about">हमारे बारे में</a><a style="color:white;text-decoration:none" href="#services">नागरिक सेवा</a><a style="color:white;text-decoration:none" href="#notices">बातमियाँ / सूचनाएँ</a><a style="color:white;text-decoration:none" href="#tenders">निविदाएँ</a><a style="color:white;text-decoration:none" href="#recruitment">भर्ती</a><a style="color:white;text-decoration:none" href="#contact">संपर्क</a></div></div>
+ <div style="background:#edf3e9;padding:12px 0"><div class="wrap" style="font-size:12px;color:#23432e;font-weight:700">महत्वपूर्ण सूचना: इस स्वतंत्र पोर्टल पर प्रकाशित जानकारी की पुष्टि संबंधित आधिकारिक स्रोत से करें।</div></div>
+ <div style="background:linear-gradient(90deg,#082b1bdf,#124c30b8),url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=85') center/cover;padding:52px 0;color:#fff">
+  <div class="wrap"><div style="font-size:12px;letter-spacing:2px;color:#d2e9b5;font-weight:800">NATURE • PEOPLE • PROGRESS</div><h1 style="font-size:clamp(30px,5vw,52px);max-width:700px;line-height:1.12;margin:12px 0">वन संरक्षण और नागरिक जानकारी का एक मंच</h1><p style="max-width:650px;line-height:1.7;color:#e6f0e8">वन, पर्यावरण, सार्वजनिक सूचनाएँ, परियोजनाएँ और नागरिक सेवाओं से जुड़ी जानकारी यहाँ देखें।</p><div class="actions"><a class="btn light" href="#notices">सूचनाएँ देखें</a><a class="btn outline" href="#services">नागरिक सेवाएँ</a></div></div>
+ </div>
+ <div class="wrap" style="padding-top:34px">
+  <div class="head"><div><div class="eyebrow">Quick access</div><h2>महत्वपूर्ण सेवाएँ एवं लिंक</h2></div><p>नीचे दिए गए विकल्प पर क्लिक करके संबंधित पेज खोलें।</p></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
+   <a class="card" href="#services" style="text-decoration:none;text-align:center"><div style="font-size:30px">🧭</div><h3>नागरिक सेवाएँ</h3><p>सेवाएँ और मार्गदर्शन</p></a>
+   <a class="card" href="#notices" style="text-decoration:none;text-align:center"><div style="font-size:30px">📢</div><h3>सूचनाएँ</h3><p>समाचार और अपडेट</p></a>
+   <a class="card" href="#tenders" style="text-decoration:none;text-align:center"><div style="font-size:30px">📑</div><h3>निविदाएँ</h3><p>टेंडर और अवसर</p></a>
+   <a class="card" href="#recruitment" style="text-decoration:none;text-align:center"><div style="font-size:30px">👥</div><h3>भर्ती</h3><p>करियर जानकारी</p></a>
+   <a class="card" href="#projects" style="text-decoration:none;text-align:center"><div style="font-size:30px">🌱</div><h3>परियोजनाएँ</h3><p>कार्य और पहल</p></a>
+   <a class="card" href="#contact" style="text-decoration:none;text-align:center"><div style="font-size:30px">✉️</div><h3>संपर्क</h3><p>प्रश्न और सुझाव</p></a>
+  </div>
+  <div class="head" style="margin-top:42px"><div><div class="eyebrow">Applications</div><h2>अनुप्रयोग</h2></div><p>उपलब्ध पोर्टल और सूचना मॉड्यूल।</p></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+   <a class="item" href="#services" style="text-decoration:none"><div class="ico">🗺️</div><div><b>GIS एवं मानचित्र</b><p>भौगोलिक जानकारी और संसाधन</p></div></a>
+   <a class="item" href="#services" style="text-decoration:none"><div class="ico">📂</div><div><b>दस्तावेज़ एवं डाउनलोड</b><p>फॉर्म और उपयोगी दस्तावेज़</p></div></a>
+   <a class="item" href="#projects" style="text-decoration:none"><div class="ico">🌿</div><div><b>वृक्षारोपण / संरक्षण</b><p>पर्यावरण संबंधी पहल</p></div></a>
+   <a class="item" href="#contact" style="text-decoration:none"><div class="ico">☎️</div><div><b>नागरिक सहायता</b><p>सवाल या सुझाव भेजें</p></div></a>
+  </div>
+  <div class="head" style="margin-top:42px"><div><div class="eyebrow">Latest updates</div><h2>बातमियाँ एवं अद्यतन</h2></div><a class="btn" href="#notices">सभी देखें</a></div>
+  <div id="homeNews" class="grid"><div class="card"><p>सूचनाएँ लोड हो रही हैं…</p></div></div>
+  <div class="grid" style="margin-top:34px">
+   <a class="card" href="#projects" style="text-decoration:none"><div class="eyebrow">Events</div><h3>कार्यक्रम एवं पहल</h3><p>पर्यावरण और वन संरक्षण से जुड़े कार्यक्रम देखें।</p><b>और देखें →</b></a>
+   <a class="card" href="#projects" style="text-decoration:none"><div class="eyebrow">Gallery</div><h3>फोटो एवं वीडियो गैलरी</h3><p>परियोजनाओं और प्रकृति से जुड़े दृश्य देखें।</p><b>गैलरी खोलें →</b></a>
+   <a class="card" href="#about" style="text-decoration:none"><div class="eyebrow">About</div><h3>पोर्टल परिचय</h3><p>इस मंच का उद्देश्य और उपयोग की जानकारी।</p><b>और पढ़ें →</b></a>
+  </div>
+ </div>`;
+ main.insertBefore(home,main.firstChild);
+ const pages=[home,...Array.from(main.querySelectorAll(':scope > section[id]')).filter(p=>p!==home)];
  pages.forEach(p=>p.classList.add('page-section'));
- function openPage(id,scroll=true){
-   const target=pages.find(p=>p.id===id)||home;
-   pages.forEach(p=>p.style.display=p===target?'block':'none');
-   if(scroll) window.scrollTo({top:0,behavior:'smooth'});
-   document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+target.id));
-   history.replaceState(null,'','#'+target.id);
+ const links=document.querySelector('.links');
+ if(links){
+  links.innerHTML='<a href="#home">मुख्य पृष्ठ</a><a href="#about">परिचय</a><a href="#notices">सूचनाएँ</a><a href="#tenders">निविदाएँ</a><a href="#recruitment">भर्ती</a><a href="#projects">परियोजनाएँ</a><a href="#services">सेवाएँ</a><a href="#contact">संपर्क</a><a href="#admin">Admin</a>';
  }
- document.addEventListener('click',e=>{
-   const a=e.target.closest('a[href^="#"]'); if(!a)return;
-   const id=a.getAttribute('href').slice(1);
-   if(pages.some(p=>p.id===id)){e.preventDefault();openPage(id);document.querySelector('.links')?.classList.remove('mobile-open');}
- });
- const brand=document.querySelector('.brand'); if(brand){brand.href='#home';}
  const nav=document.querySelector('.navin');
- const toggle=document.createElement('button');toggle.className='menu-toggle';toggle.type='button';toggle.textContent='☰ मेन्यू';
- toggle.addEventListener('click',()=>document.querySelector('.links').classList.toggle('mobile-open'));
- nav.appendChild(toggle);
- const homeLink=document.createElement('a');homeLink.href='#home';homeLink.textContent='होम';document.querySelector('.links').prepend(homeLink);
- openPage('home',false);
+ if(nav&&!nav.querySelector('.menu-toggle')){const b=document.createElement('button');b.className='menu-toggle';b.type='button';b.textContent='☰ मेन्यू';b.onclick=()=>links.classList.toggle('mobile-open');nav.appendChild(b)}
+ function openPage(id,scroll=true){
+  const target=pages.find(p=>p.id===id)||home;
+  pages.forEach(p=>p.style.display=p===target?'block':'none');
+  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
+  if(links)links.classList.remove('mobile-open');
+  if(links)links.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+target.id));
+  history.replaceState(null,'','#'+target.id);
+ }
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(pages.some(p=>p.id===id)){e.preventDefault();openPage(id)}});
+ const brand=document.querySelector('.brand');if(brand)brand.href='#home';
+ openPage(location.hash.slice(1)||'home',false);
+ const homeNews=document.getElementById('homeNews');
+ if(homeNews){db.from('portal_content').select('*').eq('published',true).eq('section','notices').order('created_at',{ascending:false}).limit(3).then(({data})=>{homeNews.innerHTML=data?.length?data.map(x=>'<article class="card"><div class="tag">सूचना</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></article>').join(''):'<div class="card"><h3>अभी कोई नई सूचना नहीं</h3><p>नई जानकारी प्रकाशित होने पर यहाँ दिखाई देगी।</p></div>'})}
 })();
 
 </script></body></html>
